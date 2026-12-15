@@ -1,0 +1,21 @@
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+import { handler, json, readBody } from '@backend/lib/http.js';
+import { requireHuman } from '@backend/lib/auth.js';
+import { authorize } from '@backend/lib/services.js';
+import { getDb, q } from '@backend/db/client.js';
+import { fetchShopifyCatalog, importCatalog, generateSales } from '@backend/lib/brand.js';
+import { audit } from '@backend/lib/audit.js';
+export const maxDuration = 60;
+export const POST = handler(async (req) => {
+  const u = await requireHuman(req);
+  await authorize(u, 'setup:run', 'setup.brand', 'ui');
+  const { url, max = 60, replace = false, sales = true } = await readBody(req);
+  const catalog = await fetchShopifyCatalog(url, Math.min(Number(max) || 60, 250));
+  const db = await getDb();
+  const res = await importCatalog(db, catalog, { replace: replace === true || replace === 'true' });
+  const salesRows = sales ? await generateSales(db, { days: 60 }) : 0;
+  await q("INSERT INTO app_meta (key,value) VALUES ('brand',$1),('brand_source',$2) ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value", [catalog.brand, catalog.source]);
+  await audit(u, 'setup.brand', { details: { ...res, sales: salesRows } });
+  return json({ ok: true, data: { ...res, sales_generated: salesRows, agentic: { html: '/agent', json: '/api/agent/v1', mcp: '/api/mcp' } } });
+});

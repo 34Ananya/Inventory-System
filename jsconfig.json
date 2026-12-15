@@ -1,0 +1,1 @@
+{ "compilerOptions": { "baseUrl": ".", "paths": { "@backend/*": ["backend/*"], "@frontend/*": ["frontend/*"], "@mcp/*": ["mcp-server/*"] } } }

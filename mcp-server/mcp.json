@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "blackberrys-inventory": {
+      "type": "http",
+      "url": "https://YOUR-APP.vercel.app/api/mcp",
+      "headers": { "Authorization": "Bearer agt_inventory.sk_inventory_demo_2026" }
+    },
+    "blackberrys-inventory-stdio": {
+      "command": "node",
+      "args": ["./mcp-server/stdio-bridge.mjs"],
+      "env": {
+        "MCP_URL": "https://YOUR-APP.vercel.app/api/mcp",
+        "MCP_API_KEY": "agt_reader.sk_reader_demo_2026"
+      }
+    }
+  }
+}
